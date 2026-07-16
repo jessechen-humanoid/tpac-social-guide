@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPAC 社群內容檢核手冊</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#fafaf8; color:#1a1a1a;
+    font-family:"Geist","Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,Helvetica,sans-serif;
+    font-size:14px; line-height:1.7;
+  }
+  a { color:#1a1a1a; }
+  header {
+    position:sticky; top:0; z-index:20;
+    background:#ffffff; border-bottom:1px solid #e8e8e5;
+  }
+  .header-inner {
+    max-width:64rem; margin:0 auto; padding:0 16px; height:56px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .logo { font-size:17px; font-weight:700; letter-spacing:-0.02em; white-space:nowrap; }
+  nav { display:flex; gap:4px; overflow-x:auto; }
+  nav a {
+    padding:6px 12px; border-radius:8px; font-size:13px; font-weight:500;
+    color:#6b6b6b; text-decoration:none; white-space:nowrap; transition:color .15s, background-color .15s;
+  }
+  nav a:hover { color:#1a1a1a; }
+  nav a.active { color:#1a1a1a; background:rgba(0,0,0,0.04); }
+  .container { max-width:64rem; margin:0 auto; padding:28px 16px 64px; }
+
+  .page-title { font-size:24px; font-weight:700; letter-spacing:-0.02em; margin-bottom:8px; }
+  .page-sub { font-size:13px; color:#6b6b6b; margin-bottom:28px; }
+
+  .card { background:#fff; border:1px solid #e8e8e5; border-radius:12px; padding:20px; margin-bottom:20px; }
+  .section-label {
+    font-size:12px; font-weight:600; color:#6b6b6b; letter-spacing:.08em;
+    text-transform:uppercase; margin:40px 0 14px;
+  }
+
+  /* 初步溝通 */
+  .models { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .model { background:#f5f5f3; border-radius:10px; padding:14px 16px; }
+  .model b { display:block; font-size:13px; margin-bottom:4px; color:#2d2d2d; }
+  .model span { font-size:12.5px; color:#6b6b6b; }
+  .flow { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:#16707d;
+    background:#f7fbfc; border:1px solid #ade4ed; border-radius:8px; padding:12px 14px; margin-top:14px; white-space:pre-wrap; line-height:1.9; }
+
+  /* 控制面板 */
+  .controls { background:#fff; border:1px solid #e8e8e5; border-radius:12px; padding:18px 20px; position:sticky; top:56px; z-index:10; }
+  .controls-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; }
+  .ctrl label { display:block; font-size:12px; font-weight:600; color:#6b6b6b; margin-bottom:5px; }
+  .ctrl select {
+    width:100%; padding:8px 10px; border:1px solid #d8d8d4; border-radius:8px; background:#fff;
+    font-size:13.5px; font-family:inherit; color:#1a1a1a; cursor:pointer;
+  }
+  .ctrl select:focus { outline:none; border-color:#9a9a95; }
+  .role-toggle { display:flex; gap:0; border:1px solid #d8d8d4; border-radius:8px; overflow:hidden; }
+  .role-toggle button {
+    flex:1; padding:8px 6px; border:none; background:#fff; font-family:inherit; font-size:13.5px; font-weight:600;
+    color:#6b6b6b; cursor:pointer; transition:.15s;
+  }
+  .role-toggle button.active[data-role="供稿方"] { background:#e8f0e8; color:#2d5a2d; }
+  .role-toggle button.active[data-role="審稿方"] { background:#f7fbfc; color:#16707d; }
+
+  .setup-line { font-size:12.5px; color:#6b6b6b; margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .progress { font-weight:600; }
+  .reset-btn { font-size:12px; color:#6b6b6b; background:#f5f5f3; border:1px solid #e8e8e5; border-radius:6px; padding:4px 10px; cursor:pointer; font-family:inherit; }
+  .reset-btn:hover { color:#1a1a1a; }
+
+  /* 步驟卡 */
+  .step { background:#fff; border:1px solid #e8e8e5; border-radius:12px; padding:18px 20px; margin-bottom:16px; border-left:4px solid #d8d8d4; }
+  .step.make { border-left-color:#8bbf8b; }
+  .step.audit { border-left-color:#7cc4d0; }
+  .step-head { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .step-num { font-size:12px; font-weight:700; color:#fff; background:#a8a8a3; border-radius:6px; padding:2px 9px; white-space:nowrap; }
+  .step.make .step-num { background:#5a9a5a; }
+  .step.audit .step-num { background:#2f9aad; }
+  .step-title { font-size:15px; font-weight:700; }
+  .step-purpose { font-size:12.5px; color:#6b6b6b; margin:8px 0 4px; }
+  .step-purpose.why { color:#16707d; background:#f7fbfc; border:1px solid #ade4ed; border-radius:8px; padding:8px 12px; }
+  .step-purpose.kill { color:#c75c5c; background:#fef0f0; border:1px solid #f5d6d6; border-radius:8px; padding:8px 12px; }
+  .lever { display:inline-block; font-size:11px; font-weight:700; color:#8a6d3b; background:#fef9ef; border:1px solid #e8dcc8; border-radius:5px; padding:1px 7px; vertical-align:1px; }
+
+  ul.checklist { list-style:none; margin-top:8px; }
+  ul.checklist li {
+    display:flex; align-items:flex-start; gap:10px;
+    padding:9px 8px; border-bottom:1px solid #f0eeeb; border-radius:6px;
+    transition:background-color .15s; cursor:pointer;
+  }
+  ul.checklist li:last-child { border-bottom:none; }
+  ul.checklist li:hover { background:#fafaf8; }
+  ul.checklist input[type=checkbox] { width:16px; height:16px; margin-top:4px; accent-color:#5a9a5a; flex-shrink:0; cursor:pointer; }
+  .step.audit ul.checklist input[type=checkbox] { accent-color:#2f9aad; }
+  ul.checklist li.checked .ct { color:#c0c0c0; text-decoration:line-through; }
+  ul.checklist li.checked .why, ul.checklist li.checked .tag { opacity:.4; }
+  .tag { display:inline-block; background:#eef6f7; color:#16707d; font-size:11px; font-weight:600; border-radius:5px; padding:1px 7px; margin-right:6px; vertical-align:1px; white-space:nowrap; }
+  .why { display:block; font-size:12px; color:#8a8a85; margin-top:3px; }
+  .why b { color:#16707d; font-weight:600; }
+  .subhead { font-size:12px; font-weight:600; color:#16707d; margin:14px 0 2px; letter-spacing:.02em; }
+
+  .conclusion { background:#fef9ef; border:1px solid #e8dcc8; border-radius:10px; padding:14px 16px; margin-top:6px; }
+  .conclusion .opt { display:flex; align-items:center; gap:8px; padding:6px 0; color:#8a6d3b; }
+  .conclusion .opt input { width:15px; height:15px; }
+  .conclusion small { display:block; color:#a08a5b; margin-top:8px; font-size:11.5px; }
+
+  .empty-note { background:#f5f5f3; border-radius:8px; padding:10px 14px; font-size:12.5px; color:#6b6b6b; margin-top:8px; }
+  footer { margin-top:44px; font-size:12px; color:#6b6b6b; }
+  @media (max-width:640px){ .logo{font-size:14px;} .header-inner{padding:0 12px;} .controls{position:static;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">TPAC 社群內容檢核手冊</div>
+    <nav id="nav">
+      <a href="#models">初步溝通</a>
+      <a href="#tool">檢核工具</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+
+<div class="page-title">社群內容檢核手冊（內容最佳化流程）</div>
+<div class="page-sub">
+  供稿單位（劇團、演出單位）用它從頭想一遍怎麼把內容做好；審稿單位（北藝中心）用它檢查內容有沒有符合標準。兩者判斷標準一致。<br>
+  依據：2025 年 FB 565 篇／IG 139 篇人工校正分析 · 06-12 會議結論 · 過往社群操作經驗。成效項目皆為優先建議，不保證單篇成效；正式資訊、授權與品牌立場永遠優先。
+</div>
+
+<!-- 初步溝通 -->
+<div class="section-label" id="models">開始前要先溝通的 3 件事</div>
+<div class="card">
+  <div class="models">
+    <div class="model"><b>① 主題已定，只調執行</b><span>節目、檔期已經確定，主題不能改。這個流程只檢核執行細節、調整可以操作的變因，讓內容有機會有更好的成效。</span></div>
+    <div class="model"><b>② 兩個角色，兩個階段</b><span>供稿階段：供稿單位製作前決定形式／素材／檔期／切角。審稿階段：審稿單位收到後檢查有沒有符合標準。兩者判斷標準一致。</span></div>
+    <div class="model"><b>③ 五階段，同時通過</b><span>L0–L4 的檢核表，由通用到專屬，一篇要同時通過。</span></div>
+  </div>
+  <div class="flow">L0 內容定位    這篇是什麼？（類別 / 任務 / 平台 / 受眾 / CTA）
+L1 共通準則    任何一篇都要過的基本功（資訊、Hook、CTA）
+L2 形式準則    最大成效槓桿（先選形式、再依形式檢核）
+L3 類別準則    這個類別特有的切角與檢核
+L4 安全準則    炎上、授權、台灣語境</div>
+  <div class="empty-note">檢核表都是<b>肯定句，打勾代表符合這個好的標準</b>（安全準則的炎上題寫成「沒有⋯」，打勾一樣代表沒有踩線）。★ 形式為什麼最先決定？FB 觸及差異 21% 由形式解釋、類別只解釋 1.4%，且素材完稿後補不回來。</div>
+</div>
+
+<!-- 控制面板 -->
+<div class="section-label" id="tool">檢核工具：先選條件，下方自動生成你的清單</div>
+<div class="controls">
+  <div class="controls-grid">
+    <div class="ctrl">
+      <label>① 你是誰</label>
+      <div class="role-toggle" id="role">
+        <button data-role="供稿方" class="active">供稿</button>
+        <button data-role="審稿方">審稿</button>
+      </div>
+    </div>
+    <div class="ctrl"><label>② 類別</label>
+      <select id="cat">
+        <option>單檔節目／活動</option>
+        <option>節慶整體</option>
+        <option>場館品牌</option>
+        <option>服務與異動公告</option>
+        <option>市府轉發</option>
+        <option>異業結合</option>
+        <option>官網文章／會員活動／其他</option>
+      </select>
+    </div>
+    <div class="ctrl"><label>③ 任務／生命週期</label><select id="task"></select></div>
+    <div class="ctrl"><label>④ 平台</label>
+      <select id="plat"><option>Facebook</option><option>Instagram</option></select>
+    </div>
+    <div class="ctrl"><label>⑤ 形式</label>
+      <select id="fmt"><option>Reels／影片</option><option>輪播貼文</option><option>單圖貼文</option><option>連結貼文</option></select>
+    </div>
+  </div>
+  <div class="setup-line">
+    <span id="setup"></span>
+    <span><span class="progress" id="prog"></span> ｜ <button class="reset-btn" id="reset">重設勾選</button></span>
+  </div>
+</div>
+
+<div id="output"></div>
+
+<footer>
+  資料來源：2025 北藝中心 FB／IG 數據_補欄位.xlsx ｜ 20260603 TPAC Phase 1 ｜ 06-12 會議 ｜ 只要有人社群顧問
+</footer>
+
+</div>
+
+<script>
+/* item: {tag, t, why?} */
+
+// L1 共通準則
+const COMMON = [
+  {tag:'Info',t:'名稱、日期、時間、地點、票價／資格、連結、標註可核對。',why:'錯一個就傷信任，不確定的先不寫。'},
+  {tag:'Hook',t:'破題第一句／第一個畫面先說對觀眾的利益或影響，建立跟受眾的連結、引起共鳴（先別急著講演出資訊）；用具體情境／畫面／利益／提問／反差開場，不用空泛形容詞或制式公告。'},
+  {tag:'CTA',t:'只有一個主要下一步，內文／留言／連結一致。',why:'多個 CTA 等於沒有 CTA。'}
+];
+
+// L2 供稿：優先建議 / 退而求其次 / 平台分流
+const PRIORITY = [
+  {tag:'優先 1',t:'提前協調拍攝檔期，拍下彩排／裝台／幕後畫面，剪成 Reels 放上 IG。',why:'觀眾在別的地方看不到；共和國裝台 Reels 在 FB 觸及 26 萬、斷片彩排 Reels 在 IG 互動率 6.72%。'},
+  {tag:'優先 2',t:'資訊型內容（節目表、清單、整理）做成輪播，把資訊排版進圖裡、做成觀眾會想收藏的樣子。',why:'6 月節目表輪播觸及 9.5 萬、被儲存 124 次。'}
+];
+const FALLBACK = [
+  {tag:'只有主視覺',t:'發單圖，用文案把資訊補齊。'},
+  {tag:'要導購票頁',t:'發連結貼文，先講點進去能得到什麼。'},
+  {tag:'要上兩平台',t:'不要照搬：IG 用 Reels，FB 改成資訊、故事的說法。',why:'同一批 CA 舞蹈素材：IG 前五名、FB 末五名。'}
+];
+const SPLIT = [
+  {tag:'分流',t:'吸睛影像走 IG Reels，吃演算法的紅利。'},
+  {tag:'分流',t:'同一批素材沒有 FB／IG 照搬（FB 改成資訊、親子或故事的說法）。',why:'同一批 CA 舞蹈素材：IG 前五名、FB 末五名。'}
+];
+
+// L2 審稿：各形式檢核
+const FORMAT_AUDIT = {
+  'Reels／影片':[
+    {t:'封面一眼可以辨識是什麼節目、或對觀眾的利益是什麼。'},
+    {t:'字幕沒有遮住畫面重點。'},
+    {t:'關掉聲音也能看懂內容。'},
+    {t:'音樂、影像、演出片段的使用權都已經確認。'}
+  ],
+  '輪播貼文':[
+    {t:'第一張圖直接說核心利益或問題。'},
+    {t:'中段每一張圖都有自己的功能（賣點、證據、步驟、時間、地點）。'},
+    {t:'最後一張有明確的 CTA。'},
+    {t:'多圖有經過排版設計、帶出資訊，不是純照片直出。',why:'同樣是周邊商品：多圖排版 7.41%、純商品照 2.39%、觸及只有 2,577。'}
+  ],
+  '單圖貼文':[
+    {t:'圖片只承擔一個一眼看懂的主訊息，沒有塞過多細節。'},
+    {t:'重要文字在手機上看得清楚；圖片與文案不重複、也不矛盾。'}
+  ],
+  '連結貼文':[
+    {t:'先說點進去能得到什麼，不是只寫「詳見連結」。'},
+    {t:'內文的連結最多 1 個、沒有重複；正文與留言的連結一致。'}
+  ]
+};
+
+// L3 類別準則
+const CATEGORY = {
+  '單檔節目／活動':{ apply:true, tasks:['開賣前預熱','熱賣期售票','演出後口碑'],
+    stat:'FB 386 篇｜均觸及 27,912、互動率 4.0%（量最大但普遍平庸，高成效集中在影片）',
+    why:'單檔節目的重點是銷售，觀眾需要口碑、卡司與畫面來降低「沒看過、不敢買」的不確定感，檢核重點放在影片、口碑與分眾。',
+    think:[
+      {t:'有影像素材，就優先做影片（彩排、裝台、幕後最受歡迎，因為觀眾在別的地方看不到）。'},
+      {t:'開演之後，主動蒐集觀眾的真實好評，下一篇直接引用原話（表演藝術像黑盒子，沒看過的人需要口碑來降低不確定感）。'},
+      {t:'卡司或主創有知名度就放在文案最前面；節目有明確客群（親子、青銀、樂迷），就直接寫給那群人看。'}
+    ],
+    check:[
+      {t:'有影像素材時，選擇了影片形式，不是交圖文。',why:'崩世光景 15 秒電子音樂 Reels 互動率 14.61%、觸及 11.9 萬。'},
+      {t:'引用的口碑有出處、可以追溯。',why:'女先知首演好評 12.24%。'},
+      {t:'有號召力的卡司或主創放在文案前段。'},
+      {t:'文案寫給明確的目標受眾，不是想大家通吃。',why:'下半年青銀第二場 14.98%。'}
+    ]},
+  '節慶整體':{ apply:true, tasks:['活動前預熱／招募','進行中擴散／現場'],
+    stat:'FB 113 篇｜均觸及 64,754、互動率 4.5%（FB 表現最好的類別）',
+    why:'節慶的受眾以親子與一般大眾為主，參與門檻與利益要講在最前面；同一個活動換一種視角來說，成效可以差好幾倍。',
+    think:[
+      {t:'對應明確目標客群相關的內容，把「免費、可以放電、適合的年齡」寫在最前面。'},
+      {t:'用角色的視角說故事（例如活動裡的玩偶、幕後人員），取代制式宣傳。'},
+      {t:'可以設計話題梗（反差、懸念）；吸睛影像放 IG Reels，FB 用親子與故事的說法。'}
+    ],
+    check:[
+      {t:'客群相關的利益點寫在最前面。',why:'兒藝節互動展覽 12.1%、觸及 16.2 萬。'},
+      {t:'有視角或故事性，不是制式宣傳。',why:'娃娃視角的維肯鮭魚卵飯糰 10.18%、觸及 26.3 萬。'},
+      {t:'招募內容把資格、門檻、報名方式寫清楚。'},
+      {t:'現場內容拍到參與者與動態畫面，並說清楚接下來還能參加的場次。'}
+    ]},
+  '場館品牌':{ apply:true, tasks:['一般（觀眾利益切入）'],
+    stat:'FB 41 篇｜均觸及 31,185、互動率 4.7%（互動的基本盤好，觸及靠少數大檔撐起）',
+    why:'這一類是場館自己說話，但觀眾沒有義務關心機構的近況，所以每一篇都要先轉成觀眾的利益；也只有這一類需要檢查視覺識別與北藝品牌一致。',
+    think:[
+      {t:'從觀眾感受得到的改變切入：更方便、更好用、更值得收藏，不要用新聞稿角度自我描述。'},
+      {t:'商品、設施、節目表做成多圖或輪播；常態性內容（每月節目表、例行招募）先加一個鉤子再發。'}
+    ],
+    check:[
+      {t:'從觀眾在乎的角度寫，不是新聞稿式的自我描述。'},
+      {t:'資訊型內容做成了多圖或輪播。',why:'IG 的節目表輪播是收藏引擎。'},
+      {t:'溝通訊息一眼看得懂，並引導互動（例如 tag 朋友）。',why:'前臺點工互動率 12.06%。'},
+      {t:'常態性內容有加鉤子，不是套格式直出。',why:'9 月節目表套格式直出，觸及只有 1,820。'},
+      {t:'視覺識別與北藝品牌一致（這一類代表場館本身；單檔節目與節慶用各自節目的視覺識別，不在此限）。'}
+    ]},
+  '服務與異動公告':{ apply:true, tasks:['一般（正確即時優先）'],
+    stat:'⚠️ 樣本小，僅供方向',
+    why:'公告影響觀眾的權益，正確與即時比互動更重要，要確保觀眾第一眼就知道自己受不受影響、接下來該怎麼辦。',
+    think:[
+      {t:'第一句先講「對觀眾的影響」，不要直接從行政事由開始。',why:'防詐騙公告用切身權益的寫法，是這一類觸及最高的。'},
+      {t:'涉及觀眾權益的（防詐騙、退換票、休館），第一時間發布。'}
+    ],
+    check:[
+      {t:'首段說清楚發生什麼、何時、何地、誰受影響。'},
+      {t:'提供了替代方案與查詢路徑。'},
+      {t:'語氣關懷，但沒有淡化風險、也沒有製造焦慮。'},
+      {t:'開頭沒有使用聳動或焦慮式的寫法。'}
+    ]},
+  '市府轉發':{ apply:true, tasks:['一般（北藝化再敘事）'],
+    stat:'⚠️ 樣本小，僅供方向',
+    why:'市府的內容原本不是為北藝的受眾寫的，直接轉貼幾乎沒有人看；重點是改寫成北藝受眾有感的角度，同時保留市府指定的連結與標註。',
+    think:[
+      {t:'把敘事主體換掉：寫「一個人在這座城市怎麼遇到這件事」，不寫「市府辦了什麼」。'},
+      {t:'把市府活動編進通往北藝的動線，故事的終點收在自家節目。'}
+    ],
+    check:[
+      {t:'指定連結與指定標註都有保留。'},
+      {t:'敘事已經改寫成北藝受眾的角度，不是市府新聞稿照貼。',why:'士林饗樂購的微小說寫法 12.10%；反例台北燈節外皮是北藝、內容還是新聞稿，觸及只有 6,267。'},
+      {t:'有可以標註的相關人物時，已經標註。',why:'戲劇獎入圍名單標註大量入圍者，互動率 11.13%。'}
+    ]},
+  '異業結合':{ apply:true, tasks:['一般（權益前置）'],
+    stat:'⚠️ 樣本小，僅供方向',
+    why:'異業合作很容易寫成公司對公司的宣布，但觀眾只在乎自己能拿到什麼，要確保權益與參與方式講得具體、清楚。',
+    think:[
+      {t:'第一段先講觀眾能拿到什麼：優惠、贈品、體驗、參加資格。'},
+      {t:'先跟合作方約好同步發布、互相標註，借用彼此的受眾擴散。'}
+    ],
+    check:[
+      {t:'觀眾的權益寫在第一段，而且寫得具體。'},
+      {t:'參與方式、適用對象、期限、限制、合作雙方與連結都完整。'},
+      {t:'素材兼顧雙方的識別，調性不衝突。'}
+    ]},
+  '官網文章／會員活動／其他':{ apply:false, tasks:['一般'],
+    stat:'不載入類別準則，只跑 L1、L2、L4',
+    why:'這幾類沒有足夠的歷史數據歸納專屬切角，先確保共通、形式、安全三層通過即可。',
+    think:[{t:'抽 1–2 個鉤子改寫成社群語言＋連結，不整篇照搬；會員利益具體前置。'}],
+    check:[{t:'已完成 L1 共通、L2 形式、L4 安全三層檢核。'}]}
+};
+
+// L4 炎上（肯定句：打勾＝沒有踩線）
+const SAFETY = [
+  '沒有觸碰社群上有負面標籤的特定族群。',
+  '沒有涉及政治、偏激立場、或還沒有社會共識的議題。',
+  '沒有強化任何刻板印象（不管是正面還是負面的印象）。',
+  '內容不是只針對單一性別。',
+  '提到歷史、文化、宗教、傳統時，已經確認過資訊的精確性。',
+  '創意展現與素材都沒有侵犯別人的著作權或智慧財產權。',
+  '沒有尖銳、諷刺、仇恨、讓人不舒服的用字或視覺。',
+  '沒有使用源自中國的用語（例如：實錘、質量、視頻）。',
+  '沒有借勢還有爭議的事件。',
+  '沒有傷害到特定族群或特定個人。',
+  '沒有揭露特定族群或個人不希望被揭露的資訊。'
+];
+const CONTEXT = [
+  {tag:'用語',t:'沒有中國用語、小紅書腔、簡轉繁殘留（依語境判斷，不機械替換）。',why:'視頻→影片、質量→品質、關注→追蹤、點讚→按讚、私信→私訊、博主→創作者；小紅書腔：種草、寶藏、絕絕子；商業腔：賦能、閉環、破圈。'},
+  {tag:'保留',t:'品牌名、專有名詞、引用的原話維持原樣，沒有被誤改。'}
+];
+
+/* ---------- 渲染 ---------- */
+const $=id=>document.getElementById(id);
+let checkState={};
+
+function itemHTML(it, key){
+  const why = it.why ? `<span class="why">↳ ${it.why}</span>` : '';
+  const tag = it.tag ? `<span class="tag">${it.tag}</span>` : '';
+  const checked = checkState[key] ? ' checked' : '';
+  return `<li data-k="${key}" class="${checkState[key]?'checked':''}"><input type="checkbox"${checked}><span class="ct">${tag}${it.t}${why}</span></li>`;
+}
+function list(items, prefix){
+  return `<ul class="checklist">`+items.map((it,i)=>itemHTML(it, prefix+'-'+i)).join('')+`</ul>`;
+}
+function stepCard(cls,num,title,purposeHTML,bodyHTML){
+  return `<div class="step ${cls}"><div class="step-head"><span class="step-num">${num}</span><span class="step-title">${title}</span></div>${purposeHTML}${bodyHTML}</div>`;
+}
+
+function renderMake(cat,task,plat,fmt){
+  const C=CATEGORY[cat];
+  let html='';
+  // 1 先選形式
+  html += stepCard('make','L2 形式','先選形式　<span class="lever">最大槓桿・要提前喬檔期</span>',
+    `<div class="step-purpose why">為什麼先選形式：形式對成效的影響遠大於類別（FB 觸及差異 21% 由形式解釋、類別只 1.4%），素材完稿後補不回來，所以最先決定。</div>`,
+    `<div class="subhead">優先建議（值得主動爭取的做法）</div>`+list(PRIORITY,'m1a')
+    +`<div class="subhead">如果現實條件不允許，就看手上有什麼</div>`+list(FALLBACK,'m1b')
+    +`<div class="subhead">平台分流</div>`+list(SPLIT,'m1c'));
+  // 2 這個類別怎麼想
+  const thinkBody = C.apply
+    ? list(C.think,'m2')
+    : `<div class="empty-note">此類別不載入專屬切角。</div>`+list(C.think,'m2');
+  html += stepCard('make','L3 類別',`這個類別怎麼想：${cat}`,
+    `<div class="step-purpose why">為什麼需要類別準則：${C.why}</div><div class="step-purpose"><b>數據表現：</b>${C.stat}</div>`, thinkBody);
+  // 3 寫文案
+  html += stepCard('make','L1 文案','寫文案：先講對觀眾的利益',
+    `<div class="step-purpose why">為什麼需要共通準則：資訊正確、開場有理由、行動明確，直接決定觀眾要不要停下來看。</div>`, list(COMMON,'m3'));
+  // 4 素材・互動・自檢
+  const extra=[
+    {tag:'素材',t:'挑有畫面感的片段；多圖要經過排版；音樂／影像／肖像授權已確認。'},
+    {tag:'AI 圖',t:'謹慎使用 AI 製圖。',why:'藝文受眾對智慧財產權敏感，AI 圖多次引發負面討論；非用不可先確認立場與授權。'},
+    {tag:'互動',t:'埋一個互動點（tag 引導、留言引子、可標註的人物）；IG 內容以分享與儲存為目標。'},
+    {tag:'自檢',t:'報名類先確認系統承受得住；走一遍 L4 安全準則；列出還缺的資料。'}
+  ];
+  html += stepCard('make','L2 · L4','素材、互動與送審前自檢',
+    `<div class="step-purpose">需要標題與 Hook 靈感時，用「一句話創意 10 結構」發想（見 Referene）。</div>`, list(extra,'m4'));
+  return html;
+}
+
+function renderAudit(cat,task,plat,fmt){
+  const C=CATEGORY[cat];
+  let html='';
+  html += `<div class="step audit"><div class="step-purpose why">審稿就照 L0–L4 走一遍，每一層底下的檢核就是清單。<b>一次把全部問題點出來給供稿方，不要看到一個問題就先退回</b>——逐項退件會讓供稿方一次只改一個、來回更多趟，反而更沒效率。標記 🟢 通過／🟡 待確認或建議／🔴 退回；每項寫「證據位置｜修改方向」，看不到、無法查證一律 🟡，不猜測。</div></div>`;
+  // L1 文案三要
+  html += stepCard('audit','L1 共通','文案三要',
+    `<div class="step-purpose">利益前置、Hook 給了閱讀理由、只有一個 CTA。（資訊真偽無法查證時標 🟡 待人工。）</div>`, list(COMMON,'a1'));
+  // L2 形式檢核
+  const perf=[...(FORMAT_AUDIT[fmt]||[]).map(x=>Object.assign({tag:fmt},x)), ...SPLIT];
+  html += stepCard('audit','L2 形式',`形式檢核：${fmt}＋平台分流`,
+    `<div class="step-purpose">每種形式有自己的成功條件，沒做到觀眾就直接滑走。</div>`, list(perf,'a2'));
+  // L3 類別檢核
+  let a3 = C.apply ? list(C.check,'a3') : `<div class="empty-note">此類別不適用專屬準則；確認已完成共通、形式、安全即可。</div>`+list(C.check,'a3');
+  html += stepCard('audit','L3 類別',`類別檢核：${cat}（打勾代表符合標準）`,
+    `<div class="step-purpose"><b>數據表現：</b>${C.stat}</div>`, a3);
+  // L4 安全 + 結論分流
+  const concl = `<div class="conclusion"><b style="color:#8a6d3b;">結果分流（審稿結論，擇一）</b>
+    <label class="opt"><input type="radio" name="concl">可發布</label>
+    <label class="opt"><input type="radio" name="concl">建議調整；其餘可以改善的項目</label>
+    <label class="opt"><input type="radio" name="concl">退回修改；未授權／隱私／明確歧視攻擊</label>
+    <label class="opt"><input type="radio" name="concl">人工確認；政治／爭議事件／歷史文化宗教立場</label>
+    <small>AI 不替品牌決定立場，也不替品牌保證事實。</small></div>`;
+  html += stepCard('audit','L4 安全','安全準則逐題與結論',
+    `<div class="step-purpose">炎上 11 項打勾代表沒有踩線。</div>`,
+    `<div class="subhead">炎上檢核 11 項（打勾代表沒有踩線）</div>`+list(SAFETY.map(t=>({t:t})),'a4')
+    +`<div class="subhead">台灣語境（打勾代表符合標準）</div>`+list(CONTEXT,'a4b')+concl);
+  return html;
+}
+
+/* ---------- 狀態與事件 ---------- */
+let role='供稿方';
+function currentKey(){ return role+'|'+$('cat').value+'|'+$('task').value+'|'+$('plat').value+'|'+$('fmt').value; }
+function syncTasks(){
+  const C=CATEGORY[$('cat').value];
+  $('task').innerHTML=C.tasks.map(t=>`<option>${t}</option>`).join('');
+}
+function render(){
+  const cat=$('cat').value, task=$('task').value, plat=$('plat').value, fmt=$('fmt').value;
+  checkState = window._cs && window._cs[currentKey()] ? window._cs[currentKey()] : {};
+  $('setup').innerHTML=`<b>本案：</b>${role}　·　${cat}　·　${task}　·　${plat}　·　${fmt}`;
+  $('output').innerHTML = role==='供稿方' ? renderMake(cat,task,plat,fmt) : renderAudit(cat,task,plat,fmt);
+  bindChecks(); updateProgress();
+}
+function bindChecks(){
+  document.querySelectorAll('#output li[data-k]').forEach(function(li){
+    const cb=li.querySelector('input[type=checkbox]');
+    li.addEventListener('click',function(e){
+      if(e.target.tagName==='A') return;
+      if(e.target!==cb) cb.checked=!cb.checked;
+      li.classList.toggle('checked',cb.checked);
+      window._cs=window._cs||{}; window._cs[currentKey()]=window._cs[currentKey()]||{};
+      window._cs[currentKey()][li.dataset.k]=cb.checked?1:0;
+      try{localStorage.setItem('tpac-hb2',JSON.stringify(window._cs));}catch(e){}
+      updateProgress();
+    });
+  });
+}
+function updateProgress(){
+  const items=document.querySelectorAll('#output li[data-k] input[type=checkbox]');
+  const done=Array.from(items).filter(x=>x.checked).length;
+  $('prog').textContent=`已完成 ${done}／${items.length}`;
+}
+try{ window._cs=JSON.parse(localStorage.getItem('tpac-hb2')||'{}'); }catch(e){ window._cs={}; }
+
+$('role').querySelectorAll('button').forEach(b=>b.addEventListener('click',function(){
+  $('role').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active'); role=this.dataset.role; render();
+}));
+$('cat').addEventListener('change',()=>{syncTasks();render();});
+$('task').addEventListener('change',render);
+$('plat').addEventListener('change',render);
+$('fmt').addEventListener('change',render);
+$('reset').addEventListener('click',function(){
+  if(window._cs) delete window._cs[currentKey()];
+  try{localStorage.setItem('tpac-hb2',JSON.stringify(window._cs||{}));}catch(e){}
+  render();
+});
+const secs=['models','tool'], links=document.querySelectorAll('#nav a');
+document.addEventListener('scroll',function(){
+  let cur=secs[0];
+  secs.forEach(id=>{const el=$(id); if(el&&el.getBoundingClientRect().top<100)cur=id;});
+  links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+},{passive:true});
+
+syncTasks(); render();
+</script>
+</body>
+</html>
